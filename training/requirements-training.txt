@@ -1,0 +1,14 @@
+# Dependencies for the training/ pipeline only.
+# These are separate from the main Django app's requirements.txt on purpose —
+# a training machine (laptop or Colab) doesn't need Django/DRF/MySQL, and the
+# Django server doesn't need scikit-learn/matplotlib.
+
+tensorflow==2.16.1
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+scikit-learn==1.5.1
+matplotlib==3.9.1
+
+# Optional, only needed if you download the dataset via the Kaggle CLI
+# instead of the website:
+# kaggle==1.6.17

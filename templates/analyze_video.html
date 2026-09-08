@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Analyze Video — AI-Based Deepfake Detection System{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <h1 class="h4 mb-3"><i class="bi bi-camera-video me-2"></i>Analyze Video</h1>
+
+            <div class="privacy-note mb-3">
+                <i class="bi bi-shield-check me-1"></i>
+                Your video is stored securely under a randomly generated filename and is only visible to you.
+                You can delete it at any time from your <a href="{% url 'detection:history' %}">history</a>.
+            </div>
+
+            <div class="card upload-card">
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="videoForm">
+                        {% csrf_token %}
+
+                        <div id="dropZone" class="drop-zone text-center p-4 mb-3">
+                            <i class="bi bi-cloud-arrow-up display-5 text-primary"></i>
+                            <p class="mb-2 mt-2">Drag &amp; drop a video here, or click to browse</p>
+                            {{ form.video }}
+                            {% for error in form.video.errors %}
+                                <div class="text-danger small mt-2">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <video id="videoPreview" class="w-100 rounded d-none mb-3" controls></video>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" id="analyzeBtn" class="btn btn-primary flex-fill">
+                                <span class="btn-text">Start Analysis</span>
+                                <span class="spinner-border spinner-border-sm d-none ms-1" role="status"></span>
+                            </button>
+                            <button type="button" id="cancelBtn" class="btn btn-outline-secondary d-none">Cancel</button>
+                        </div>
+                    </form>
+                    <p class="text-muted small mt-3 mb-0">
+                        Processing may take a little longer than image analysis since frames are sampled and
+                        analysed individually before the results are combined.
+                    </p>
+                </div>
+            </div>
+
+            <p class="text-muted small mt-3">
+                Supported formats: MP4, AVI, MOV. Not every frame is analysed — frames are sampled at a
+                configurable interval to keep processing practical.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.querySelector('#dropZone input[type="file"]');
+    const preview = document.getElementById("videoPreview");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const dropZone = document.getElementById("dropZone");
+    const form = document.getElementById("videoForm");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+
+    if (!input) return;
+
+    input.addEventListener("change", function () {
+        if (input.files && input.files[0]) {
+            preview.src = URL.createObjectURL(input.files[0]);
+            preview.classList.remove("d-none");
+            cancelBtn.classList.remove("d-none");
+        }
+    });
+
+    cancelBtn.addEventListener("click", function () {
+        input.value = "";
+        preview.classList.add("d-none");
+        cancelBtn.classList.add("d-none");
+    });
+
+    ["dragover", "dragleave", "drop"].forEach(evt => {
+        dropZone.addEventListener(evt, e => e.preventDefault());
+    });
+    dropZone.addEventListener("drop", e => {
+        if (e.dataTransfer.files.length) {
+            input.files = e.dataTransfer.files;
+            input.dispatchEvent(new Event("change"));
+        }
+    });
+
+    form.addEventListener("submit", function () {
+        analyzeBtn.disabled = true;
+        analyzeBtn.querySelector(".btn-text").textContent = "Analysing...";
+        analyzeBtn.querySelector(".spinner-border").classList.remove("d-none");
+    });
+});
+</script>
+{% endblock %}

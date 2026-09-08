@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}About — AI-Based Deepfake Detection System{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="h4 mb-3">About This Project</h1>
+            <p>
+                This system is a final-year Diploma Computer Engineering capstone project. It analyses uploaded
+                images and videos using computer vision (OpenCV) and a CNN-based deep learning model to provide
+                an AI-based assessment of whether the media is likely authentic or potentially manipulated.
+            </p>
+
+            <h2 class="h6 mt-4">How it works</h2>
+            <ol>
+                <li>A user uploads an image or video.</li>
+                <li>OpenCV detects and crops the face region(s), extracting frames from videos at a sampled interval.</li>
+                <li>Each face is resized and normalised before being passed to the CNN model.</li>
+                <li>The model returns a confidence score, which is mapped to a prediction label and a project-defined risk level.</li>
+            </ol>
+
+            <div class="disclaimer-box mt-4">
+                <i class="bi bi-info-circle me-1"></i>
+                This is an academic project. Predictions are AI-based assessments only, are not a 100% guarantee
+                of authenticity, and should never be relied on as definitive proof in place of professional
+                forensic analysis.
+            </div>
+
+            <h2 class="h6 mt-4">Technology stack</h2>
+            <p class="text-muted mb-0">
+                Django, Django REST Framework, OpenCV, TensorFlow/PyTorch, MySQL, Bootstrap 5.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

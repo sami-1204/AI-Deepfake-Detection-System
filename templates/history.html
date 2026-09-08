@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Detection History — AI-Based Deepfake Detection System{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <h1 class="h4 mb-3"><i class="bi bi-clock-history me-2"></i>Detection History</h1>
+
+    {% if page_obj.object_list %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white">
+            <thead>
+                <tr>
+                    <th>File</th>
+                    <th>Type</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>Date</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in page_obj %}
+                <tr>
+                    <td>{{ record.original_filename }}</td>
+                    <td>{{ record.get_media_type_display }}</td>
+                    <td>
+                        <span class="badge {% if record.prediction == 'Potentially Manipulated' %}bg-danger{% else %}bg-success{% endif %}">
+                            {{ record.prediction }}
+                        </span>
+                    </td>
+                    <td>{{ record.confidence_percent }}%</td>
+                    <td>{{ record.created_at|date:"M d, Y H:i" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'detection:result' record.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        <form action="{% url 'detection:delete_record' record.id %}" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this detection record? This cannot be undone.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="History pagination">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state text-center py-5">
+        <i class="bi bi-inbox display-4 text-muted"></i>
+        <p class="text-muted mt-2">You haven't analysed any files yet.</p>
+        <a href="{% url 'detection:dashboard' %}" class="btn btn-primary mt-2">Go to Dashboard</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

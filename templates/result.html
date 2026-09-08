@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Analysis Result — AI-Based Deepfake Detection System{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="h4 mb-3">Analysis Result</h1>
+
+            {% if record.model_mode == "demo" %}
+            <div class="alert alert-warning py-2">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                This result was produced in <strong>Demo Mode</strong> using a mock predictor — it is not a
+                genuine AI inference. Connect a trained model to produce real results.
+            </div>
+            {% endif %}
+
+            <div class="row g-4">
+                <div class="col-md-5">
+                    {% if record.media_type == "image" %}
+                        <img src="{{ record.media_file.url }}" class="img-fluid rounded shadow-sm" alt="Uploaded image">
+                    {% else %}
+                        <video src="{{ record.media_file.url }}" class="w-100 rounded shadow-sm" controls></video>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-7">
+                    <div class="card result-card h-100">
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-6">Media Type</dt>
+                                <dd class="col-6">{{ record.get_media_type_display }}</dd>
+
+                                <dt class="col-6">Prediction</dt>
+                                <dd class="col-6">
+                                    <span class="badge {% if record.prediction == 'Potentially Manipulated' %}bg-danger{% else %}bg-success{% endif %}">
+                                        {{ record.prediction }}
+                                    </span>
+                                </dd>
+
+                                <dt class="col-6">Confidence</dt>
+                                <dd class="col-6">{{ record.confidence_percent }}%</dd>
+
+                                <dt class="col-6">Risk Level</dt>
+                                <dd class="col-6">
+                                    <span class="badge
+                                        {% if record.risk_level == 'High' %}bg-danger
+                                        {% elif record.risk_level == 'Medium' %}bg-warning text-dark
+                                        {% else %}bg-success{% endif %}">
+                                        {{ record.risk_level }}
+                                    </span>
+                                </dd>
+
+                                {% if record.media_type == "video" %}
+                                <dt class="col-6">Frames Analysed</dt>
+                                <dd class="col-6">{{ record.frames_analyzed }}</dd>
+                                {% endif %}
+
+                                <dt class="col-6">Faces Detected</dt>
+                                <dd class="col-6">{{ record.faces_detected }}</dd>
+
+                                <dt class="col-6">Analysis Date/Time</dt>
+                                <dd class="col-6">{{ record.created_at|date:"M d, Y H:i" }}</dd>
+                            </dl>
+
+                            <div class="progress mt-2" style="height: 10px;" role="progressbar"
+                                 aria-valuenow="{{ record.confidence_percent }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar
+                                    {% if record.risk_level == 'High' %}bg-danger
+                                    {% elif record.risk_level == 'Medium' %}bg-warning
+                                    {% else %}bg-success{% endif %}"
+                                     style="width: {{ record.confidence_percent }}%;"></div>
+                            </div>
+                            <p class="small text-muted mt-1 mb-0">Model confidence that the media is manipulated</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="disclaimer-box mt-4">
+                <i class="bi bi-info-circle me-1"></i>
+                AI-based detection can make mistakes. This result should be treated as an assessment, not as
+                definitive proof of authenticity or manipulation. The Low / Medium / High risk classification
+                is a project-defined interpretation, not a universal standard.
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                {% if record.media_type == "image" %}
+                    <a href="{% url 'detection:analyze_image' %}" class="btn btn-primary">Analyze Another File</a>
+                {% else %}
+                    <a href="{% url 'detection:analyze_video' %}" class="btn btn-primary">Analyze Another File</a>
+                {% endif %}
+                <a href="{% url 'detection:history' %}" class="btn btn-outline-secondary">View History</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

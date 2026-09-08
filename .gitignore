@@ -1,0 +1,19 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+/staticfiles/
+/media/uploads/*
+!/media/uploads/.gitkeep
+.vscode/
+.idea/
+
+# Training pipeline
+training/venv/
+training/data/*
+!training/data/.gitkeep
+training/reports/*
+!training/reports/.gitkeep
+
