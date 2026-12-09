@@ -1,11 +1,12 @@
 import logging
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
-
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from .models import DetectionRecord
 from .forms import ImageUploadForm, VideoUploadForm
 from .models import DetectionRecord
 from . import services
@@ -137,3 +138,40 @@ def delete_record_view(request, record_id):
         record.delete()
         messages.success(request, "Detection record deleted.")
     return redirect("detection:history")
+
+@login_required
+def profile_view(request):
+    user_records = DetectionRecord.objects.filter(user=request.user)
+
+    total_scans = user_records.count()
+
+    image_scans = user_records.filter(
+        media_type=DetectionRecord.IMAGE
+    ).count()
+
+    video_scans = user_records.filter(
+        media_type=DetectionRecord.VIDEO
+    ).count()
+
+    recent_scans = user_records.order_by("-created_at")[:5]
+
+    context = {
+        "total_scans": total_scans,
+        "image_scans": image_scans,
+        "video_scans": video_scans,
+        "recent_scans": recent_scans,
+    }
+
+    return render(request, "profile.html", context)
+
+@login_required
+def scan_detail_view(request, record_id):
+    scan = get_object_or_404(
+        DetectionRecord,
+        id=record_id,
+        user=request.user
+    )
+
+    return render(request, "scan_detail.html", {
+        "scan": scan
+    })

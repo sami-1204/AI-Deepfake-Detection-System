@@ -11,6 +11,12 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("app/", include("detection.urls")),
     path("api/", include("detection.api_urls")),
+    path("profile/", detection_views.profile_view, name="profile"),
+    path(
+    "scan/<int:record_id>/",
+    detection_views.scan_detail_view,
+    name="scan_detail"
+),
 ]
 
 if settings.DEBUG:

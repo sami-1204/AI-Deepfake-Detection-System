@@ -10,4 +10,5 @@ urlpatterns = [
     path("result/<int:record_id>/", views.result_view, name="result"),
     path("history/", views.history_view, name="history"),
     path("history/<int:record_id>/delete/", views.delete_record_view, name="delete_record"),
+    path("profile/", views.profile_view, name="profile"),
 ]
