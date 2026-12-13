@@ -175,3 +175,13 @@ def scan_detail_view(request, record_id):
     return render(request, "scan_detail.html", {
         "scan": scan
     })
+
+@login_required
+def detection_history_view(request):
+    scans = DetectionRecord.objects.filter(
+        user=request.user
+    ).order_by("-created_at")
+
+    return render(request, "history.html", {
+        "scans": scans
+    })

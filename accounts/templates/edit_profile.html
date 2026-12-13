@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile | DeepScan AI{% endblock %}
+
+{% block content %}
+
+<div class="edit-profile-page"><div class="edit-profile-card">
+
+    <div class="edit-heading">
+        <div class="edit-avatar">
+            {{ request.user.username|first|upper }}
+        </div>
+
+        <h1>Edit Profile</h1>
+        <p>Update your personal account information.</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+
+                {% for error in field.errors %}
+                    <small class="error">{{ error }}</small>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+            <div class="error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <button type="submit" class="save-btn">
+            Save Changes
+        </button>
+
+        <a href="{% url 'accounts:edit_profile' %}" class="cancel-btn">
+            Cancel
+        </a>
+
+    </form>
+    <div class="password-section">
+    <h3>Security Settings</h3>
+    <p>Want to update your account password?</p>
+
+    <a href="{% url 'accounts:change_password' %}" class="password-btn">
+        Change Password
+    </a>
+</div>
+
+</div>
+
+</div><style>
+.edit-profile-page {
+    min-height: 85vh;
+    background: #080f1e;
+    padding: 45px 20px;
+    color: #f1f5f9;
+}
+
+.edit-profile-card {
+    max-width: 550px;
+    margin: auto;
+    background: #111c2e;
+    border: 1px solid #26364d;
+    border-radius: 18px;
+    padding: 35px;
+}
+
+.edit-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.edit-avatar {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #06b6d4, #2563eb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.edit-heading h1 {
+    font-size: 27px;
+}
+
+.edit-heading p {
+    color: #94a3b8;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    background: #1c2c43;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: white;
+    box-sizing: border-box;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #06b6d4;
+}
+
+.save-btn,
+.cancel-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    font-size: 15px;
+    margin-top: 12px;
+}
+
+.save-btn {
+    background: #0891b2;
+    border: none;
+    color: white;
+}
+
+.save-btn:hover {
+    background: #0e7490;
+}
+
+.cancel-btn {
+    background: #26364d;
+    color: white;
+}
+
+.error {
+    color: #f87171;
+    font-size: 13px;
+}
+
+.password-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #334155;
+}
+
+.password-section h3 {
+    color: #06b6d4;
+}
+
+.password-section p {
+    color: #94a3b8;
+}
+
+.password-btn {
+    display: block;
+    padding: 12px;
+    background: #26364d;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 8px;
+    margin-top: 12px;
+}
+
+.password-btn:hover {
+    background: #334e70;
+}
+</style>{% endblock %}
