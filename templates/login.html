@@ -1,0 +1,172 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | DeepGuard AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <!-- LEFT SIDE -->
+    <div class="left-section">
+
+        <div class="brand">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>DeepGuard <span class="cyan">AI</span></span>
+        </div>
+
+        <div class="left-content">
+
+            <div class="security-badge">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                AI POWERED SECURITY
+            </div>
+
+            <h1>
+                Welcome Back to
+                <span>Digital Safety.</span>
+            </h1>
+
+            <p>
+                Verify images and videos with AI-powered deepfake
+                detection technology.
+            </p>
+
+            <div class="features">
+                <span>
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Smart AI Detection
+                </span>
+
+                <span>
+                    <i class="fa-solid fa-lock"></i>
+                    Secure & Reliable
+                </span>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            © 2026 DeepGuard AI. All Rights Reserved.
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT SIDE -->
+    <div class="right-section">
+
+        <div class="login-top-nav">
+            <a href="{% url 'home' %}">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Home
+            </a>
+        </div>
+
+        <!-- LOGIN CARD -->
+        <div class="login-card">
+
+            <div class="login-heading">
+                <h2>Welcome Back!</h2>
+                <p>Login to access your account</p>
+            </div>
+
+            <!-- Django Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message-box">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Username or Email</label>
+
+                    <div class="input-box">
+                        <i class="fa-solid fa-user"></i>
+                        <input
+                            type="text"
+                            name="username"
+                            placeholder="Enter username or email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+
+                    <div class="input-box">
+                        <i class="fa-solid fa-lock"></i>
+
+                        <input
+                            type="password"
+                            name="password"
+                            id="password"
+                            placeholder="Enter your password"
+                            required
+                        >
+
+                        <i class="fa-solid fa-eye toggle-password"
+                           onclick="togglePassword()"></i>
+                    </div>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="{% url 'accounts:password_reset' %}">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    Login
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <div class="create-account">
+                Don't have an account?
+                <a href="{% url 'accounts:register' %}">
+                    Create Account
+                </a>
+            </div>
+
+            <div class="secure-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                Your account is protected with secure authentication.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+function togglePassword() {
+    const password = document.getElementById("password");
+
+    if (password.type === "password") {
+        password.type = "text";
+    } else {
+        password.type = "password";
+    }
+}
+</script>
+
+</body>
+</html>

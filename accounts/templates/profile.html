@@ -1,0 +1,383 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <div class="profile-heading">
+        <h1>My Profile</h1>
+        <p>Manage your account and detection activity.</p>
+    </div>
+
+    <div class="profile-layout">
+
+        <!-- User Profile -->
+        <section class="profile-card">
+
+            <div class="profile-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
+
+            <p class="profile-username">
+                @{{ request.user.username }}
+            </p>
+
+            <p class="profile-email">
+                {{ request.user.email|default:"Email not added" }}
+            </p>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-detail">
+                <span>Account</span>
+                <strong>Active</strong>
+            </div>
+
+            <div class="profile-detail">
+                <span>Member Since</span>
+                <strong>{{ request.user.date_joined|date:"M Y" }}</strong>
+            </div>
+
+        </section>
+
+        <!-- Dashboard Content -->
+        <div class="profile-main">
+
+            <!-- Statistics -->
+            <div class="profile-stats">
+
+                <div class="stat-card">
+                    <div class="stat-icon">🔍</div>
+                    <p>Total Scans</p>
+                    <h3>{{ total_scans|default:0 }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🖼️</div>
+                    <p>Image Scans</p>
+                    <h3>{{ image_scans|default:0 }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🎥</div>
+                    <p>Video Scans</p>
+                    <h3>{{ video_scans|default:0 }}</h3>
+                </div>
+
+            </div>
+
+            <!-- Recent Activity -->
+            <section class="activity-card">
+
+                <div class="activity-heading">
+                    <div>
+                        <h2>Recent Activity</h2>
+                        <p>Your latest deepfake detection results</p>
+                    </div>
+                </div>
+
+                {% if recent_scans %}
+
+                  {% for scan in recent_scans %}
+
+                     <a href="{% url 'scan_detail' scan.id %}" class="scan-link">
+                     <div class="activity-item"> 
+
+                    
+
+                        <div class="activity-file-icon">
+                            {% if scan.media_type == "video" %}
+                                🎥
+                            {% else %}
+                                🖼️
+                            {% endif %}
+                        </div>
+
+                        <div class="activity-info">
+                            <h4>{{ scan.original_filename }}</h4>
+                            <p>{{ scan.created_at|date:"d M Y, h:i A" }}</p>
+                        </div>
+
+                        <div class="activity-result">
+                            {{ scan.prediction }}
+                        </div>
+
+                    </div>
+                    </a>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-activity">
+                        <div class="empty-icon">🔎</div>
+                        <h3>No scans yet</h3>
+                        <p>Your detection activity will appear here.</p>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-page {
+    min-height: 100vh;
+    padding: 35px;
+    background: #080f1e;
+    color: #f1f5f9;
+    font-family: Arial, sans-serif;
+}
+
+.profile-heading {
+    margin-bottom: 30px;
+}
+
+.profile-heading h1 {
+    font-size: 32px;
+    margin: 0 0 8px;
+}
+
+.profile-heading p {
+    color: #94a3b8;
+    margin: 0;
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 25px;
+}
+
+.profile-card,
+.stat-card,
+.activity-card {
+    background: #111c2e;
+    border: 1px solid #24344c;
+    border-radius: 18px;
+    padding: 25px;
+}
+
+.profile-card {
+    text-align: center;
+    height: fit-content;
+}
+
+.profile-avatar {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #06b6d4, #2563eb);
+    color: white;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.profile-card h2 {
+    font-size: 22px;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.profile-username,
+.profile-email {
+    color: #94a3b8;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.profile-divider {
+    height: 1px;
+    background: #26364d;
+    margin: 25px 0;
+}
+
+.profile-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 15px 0;
+    font-size: 13px;
+}
+
+.profile-detail span {
+    color: #94a3b8;
+}
+
+.profile-detail strong {
+    color: #e2e8f0;
+}
+
+.profile-main {
+    min-width: 0;
+}
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    padding: 22px;
+}
+
+.stat-icon {
+    font-size: 25px;
+}
+
+.stat-card p {
+    color: #94a3b8;
+    margin: 15px 0 8px;
+    font-size: 14px;
+}
+
+.stat-card h3 {
+    font-size: 30px;
+    margin: 0;
+    color: #22d3ee;
+}
+
+.activity-heading {
+    margin-bottom: 25px;
+}
+
+.activity-heading h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+}
+
+.activity-heading p {
+    color: #94a3b8;
+    margin: 0;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 0;
+    border-top: 1px solid #26364d;
+}
+
+.activity-file-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    background: #1c2c43;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.activity-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-info h4 {
+    margin: 0 0 7px;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.activity-info p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 0;
+}
+
+.activity-result {
+    color: #22d3ee;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: right;
+}
+
+.empty-activity {
+    text-align: center;
+    padding: 35px 10px;
+    border-top: 1px solid #26364d;
+}
+
+.empty-icon {
+    font-size: 35px;
+}
+
+.empty-activity h3 {
+    margin: 12px 0;
+}
+
+.empty-activity p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+@media (max-width: 950px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .profile-page {
+        padding: 22px 14px;
+    }
+
+    .profile-card,
+    .stat-card,
+    .activity-card {
+        padding: 18px;
+    }
+
+    .profile-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-item {
+        flex-wrap: wrap;
+    }
+
+    .activity-result {
+        width: 100%;
+        text-align: left;
+        padding-left: 60px;
+    }
+}
+
+.scan-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 12px;
+}
+
+.scan-link:hover {
+    text-decoration: none;
+    transform: translateY(-2px);
+    background: #16243a;
+}
+
+.scan-link .activity-item {
+    cursor: pointer;
+}
+</style>
+
+{% endblock %}

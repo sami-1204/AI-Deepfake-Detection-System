@@ -137,3 +137,29 @@ def delete_record_view(request, record_id):
         record.delete()
         messages.success(request, "Detection record deleted.")
     return redirect("detection:history")
+
+
+@login_required
+def profile_view(request):
+    user_records = DetectionRecord.objects.filter(user=request.user)
+
+    total_scans = user_records.count()
+
+    image_scans = user_records.filter(
+        media_type=DetectionRecord.IMAGE
+    ).count()
+
+    video_scans = user_records.filter(
+        media_type=DetectionRecord.VIDEO
+    ).count()
+
+    recent_scans = user_records.order_by("-created_at")[:5]
+
+    context = {
+        "total_scans": total_scans,
+        "image_scans": image_scans,
+        "video_scans": video_scans,
+        "recent_scans": recent_scans,
+    }
+
+    return render(request, "accounts/profile.html", context)

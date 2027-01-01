@@ -11,6 +11,7 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("app/", include("detection.urls")),
     path("api/", include("detection.api_urls")),
+    path("profile/", detection_views.profile_view, name="profile"),
 ]
 
 if settings.DEBUG:
