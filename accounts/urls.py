@@ -34,4 +34,14 @@ urlpatterns = [
         views.password_reset_new_password,
         name="password_reset_new_password",
     ),
+
+    # Edit Profile
+    path("edit-profile/", views.edit_profile, name="edit_profile"),
+
+    # Change Password
+    path(
+        "change-password/",
+        views.CustomPasswordChangeView.as_view(),
+        name="change_password",
+    ),
 ]

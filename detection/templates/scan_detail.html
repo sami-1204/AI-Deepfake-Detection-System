@@ -1,0 +1,181 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+.scan-detail-page {
+    min-height: 100vh;
+    padding: 40px 20px;
+    background: #080f1e;
+    color: #f1f5f9;
+    font-family: Arial, sans-serif;
+}
+
+.scan-detail-container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.scan-detail-header {
+    margin-bottom: 25px;
+}
+
+.scan-detail-header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.scan-detail-header p {
+    color: #94a3b8;
+}
+
+.scan-detail-card {
+    background: #111c2e;
+    border: 1px solid #24344c;
+    border-radius: 18px;
+    padding: 30px;
+}
+
+.scan-result {
+    text-align: center;
+    padding: 25px 10px;
+    border-bottom: 1px solid #26364d;
+    margin-bottom: 20px;
+}
+
+.scan-result h2 {
+    color: #22d3ee;
+    font-size: 25px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.scan-result p {
+    color: #94a3b8;
+}
+
+.scan-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.scan-detail-item {
+    background: #16243a;
+    border: 1px solid #26364d;
+    border-radius: 12px;
+    padding: 18px;
+    overflow-wrap: anywhere;
+}
+
+.scan-detail-item span {
+    display: block;
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.scan-detail-item strong {
+    color: #f1f5f9;
+    font-size: 16px;
+}
+
+.scan-detail-actions {
+    margin-top: 25px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.scan-detail-actions a {
+    display: inline-block;
+    padding: 11px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn-profile {
+    background: #0891b2;
+    color: white;
+}
+
+.btn-profile:hover {
+    background: #0e7490;
+    color: white;
+}
+
+@media (max-width: 600px) {
+    .scan-detail-page {
+        padding: 25px 14px;
+    }
+
+    .scan-detail-card {
+        padding: 18px;
+    }
+
+    .scan-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="scan-detail-page">
+    <div class="scan-detail-container">
+
+        <div class="scan-detail-header">
+            <h1>Scan Details</h1>
+            <p>Review your deepfake detection result.</p>
+        </div>
+
+        <div class="scan-detail-card">
+
+            <div class="scan-result">
+                <h2>{{ scan.prediction }}</h2>
+                <p>Detection result for {{ scan.original_filename }}</p>
+            </div>
+
+            <div class="scan-details-grid">
+
+                <div class="scan-detail-item">
+                    <span>File Name</span>
+                    <strong>{{ scan.original_filename }}</strong>
+                </div>
+
+                <div class="scan-detail-item">
+                    <span>Confidence</span>
+                    <strong>{{ scan.confidence_percent }}%</strong>
+                </div>
+
+                <div class="scan-detail-item">
+                    <span>Risk Level</span>
+                    <strong>{{ scan.risk_level }}</strong>
+                </div>
+
+                <div class="scan-detail-item">
+                    <span>Media Type</span>
+                    <strong>{{ scan.media_type|title }}</strong>
+                </div>
+
+                <div class="scan-detail-item">
+                    <span>Scan Date</span>
+                    <strong>{{ scan.created_at|date:"d M Y" }}</strong>
+                </div>
+
+                <div class="scan-detail-item">
+                    <span>Scan Time</span>
+                    <strong>{{ scan.created_at|date:"h:i A" }}</strong>
+                </div>
+
+            </div>
+
+            <div class="scan-detail-actions">
+                <a href="{% url 'profile' %}" class="btn-profile">
+                    Back to Profile
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

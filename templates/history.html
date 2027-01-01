@@ -1,69 +1,364 @@
 {% extends "base.html" %}
-{% block title %}Detection History — AI-Based Deepfake Detection System{% endblock %}
+
+{% block title %}Detection History — DeepScan AI{% endblock %}
 
 {% block content %}
-<section class="container py-4">
-    <h1 class="h4 mb-3"><i class="bi bi-clock-history me-2"></i>Detection History</h1>
 
-    {% if page_obj.object_list %}
-    <div class="table-responsive">
-        <table class="table table-hover align-middle bg-white">
-            <thead>
-                <tr>
-                    <th>File</th>
-                    <th>Type</th>
-                    <th>Result</th>
-                    <th>Confidence</th>
-                    <th>Date</th>
-                    <th class="text-end">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for record in page_obj %}
-                <tr>
-                    <td>{{ record.original_filename }}</td>
-                    <td>{{ record.get_media_type_display }}</td>
-                    <td>
-                        <span class="badge {% if record.prediction == 'Potentially Manipulated' %}bg-danger{% else %}bg-success{% endif %}">
-                            {{ record.prediction }}
-                        </span>
-                    </td>
-                    <td>{{ record.confidence_percent }}%</td>
-                    <td>{{ record.created_at|date:"M d, Y H:i" }}</td>
-                    <td class="text-end">
-                        <a href="{% url 'detection:result' record.id %}" class="btn btn-sm btn-outline-primary">View</a>
-                        <form action="{% url 'detection:delete_record' record.id %}" method="post" class="d-inline"
-                              onsubmit="return confirm('Delete this detection record? This cannot be undone.');">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<style>
+.history-page {
+    min-height: 100vh;
+    padding: 35px;
+    background: #080f1e;
+    color: #f1f5f9;
+    font-family: Arial, sans-serif;
+}
+
+.history-header {
+    margin-bottom: 30px;
+}
+
+.history-header h1 {
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.history-header p {
+    color: #94a3b8;
+    margin: 0;
+}
+
+.history-card {
+    background: #111c2e;
+    border: 1px solid #24344c;
+    border-radius: 16px;
+    padding: 25px;
+    overflow: hidden;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #e2e8f0;
+    min-width: 700px;
+}
+
+.history-table th {
+    color: #94a3b8;
+    font-size: 13px;
+    text-transform: uppercase;
+    padding: 17px 12px;
+    border-bottom: 1px solid #334155;
+    text-align: left;
+}
+
+.history-table td {
+    padding: 18px 12px;
+    border-bottom: 1px solid #26364d;
+    font-size: 14px;
+}
+
+.history-table tbody tr:hover {
+    background: #19283d;
+}
+
+.file-name {
+    font-weight: 600;
+    color: #f1f5f9;
+    overflow-wrap: anywhere;
+}
+
+.media-type {
+    color: #94a3b8;
+}
+
+.result-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.result-fake {
+    background: #451a1a;
+    color: #f87171;
+}
+
+.result-real {
+    background: #123b35;
+    color: #34d399;
+}
+
+.confidence {
+    color: #22d3ee;
+    font-weight: bold;
+}
+
+.scan-date {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.view-btn,
+.delete-btn {
+    padding: 7px 13px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.view-btn {
+    color: #22d3ee;
+    border: 1px solid #0891b2;
+    background: transparent;
+}
+
+.view-btn:hover {
+    background: #0891b2;
+    color: white;
+}
+
+.delete-btn {
+    color: #f87171;
+    border: 1px solid #dc2626;
+    background: transparent;
+}
+
+.delete-btn:hover {
+    background: #dc2626;
+    color: white;
+}
+
+.history-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.history-pagination a {
+    padding: 9px 18px;
+    border-radius: 8px;
+    background: #1e3a5f;
+    color: #22d3ee;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.history-pagination a:hover {
+    background: #0891b2;
+    color: white;
+}
+
+.page-number {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.empty-history {
+    text-align: center;
+    padding: 60px 15px;
+}
+
+.empty-history .empty-icon {
+    font-size: 50px;
+    margin-bottom: 15px;
+}
+
+.empty-history h3 {
+    color: #f1f5f9;
+}
+
+.empty-history p {
+    color: #94a3b8;
+    margin-bottom: 20px;
+}
+
+.dashboard-btn {
+    display: inline-block;
+    background: #0891b2;
+    color: white;
+    padding: 11px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.dashboard-btn:hover {
+    background: #0e7490;
+    color: white;
+}
+
+@media(max-width: 700px) {
+    .history-page {
+        padding: 20px 12px;
+    }
+
+    .history-card {
+        padding: 15px;
+    }
+
+    .history-header h1 {
+        font-size: 24px;
+    }
+}
+</style>
+
+
+<div class="history-page">
+
+    <div class="history-header">
+        <h1>🕒 Detection History</h1>
+        <p>View and manage all your previous deepfake detection results.</p>
     </div>
 
-    {% if page_obj.has_other_pages %}
-    <nav aria-label="History pagination">
-        <ul class="pagination">
+    <section class="history-card">
+
+        {% if page_obj.object_list %}
+
+        <div class="table-responsive">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Type</th>
+                        <th>Result</th>
+                        <th>Confidence</th>
+                        <th>Date</th>
+                        <th style="text-align:right;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in page_obj %}
+
+                    <tr>
+
+                        <td class="file-name">
+                            {{ record.original_filename }}
+                        </td>
+
+                        <td class="media-type">
+                            {{ record.get_media_type_display }}
+                        </td>
+
+                        <td>
+
+                            <span class="result-badge
+                                {% if record.prediction == 'Potentially Manipulated' %}
+                                    result-fake
+                                {% else %}
+                                    result-real
+                                {% endif %}">
+
+                                {{ record.prediction }}
+
+                            </span>
+
+                        </td>
+
+                        <td class="confidence">
+                            {{ record.confidence_percent }}%
+                        </td>
+
+                        <td class="scan-date">
+                            {{ record.created_at|date:"M d, Y H:i" }}
+                        </td>
+
+                        <td>
+
+                            <div class="action-buttons">
+
+                                <a href="{% url 'detection:result' record.id %}"
+                                   class="view-btn">
+                                    View
+                                </a>
+
+                                <form action="{% url 'detection:delete_record' record.id %}"
+                                      method="post"
+                                      onsubmit="return confirm('Delete this detection record? This cannot be undone.');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="delete-btn">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="history-pagination">
+
             {% if page_obj.has_previous %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                <a href="?page={{ page_obj.previous_page_number }}">
+                    ← Previous
+                </a>
             {% endif %}
-            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
-            {% if page_obj.has_next %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
-            {% endif %}
-        </ul>
-    </nav>
-    {% endif %}
 
-    {% else %}
-    <div class="empty-state text-center py-5">
-        <i class="bi bi-inbox display-4 text-muted"></i>
-        <p class="text-muted mt-2">You haven't analysed any files yet.</p>
-        <a href="{% url 'detection:dashboard' %}" class="btn btn-primary mt-2">Go to Dashboard</a>
-    </div>
-    {% endif %}
-</section>
+            <span class="page-number">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">
+                    Next →
+                </a>
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+
+        {% else %}
+
+        <div class="empty-history">
+
+            <div class="empty-icon">🔎</div>
+
+            <h3>No Detection History</h3>
+
+            <p>You haven't analysed any files yet.</p>
+
+            <a href="{% url 'detection:dashboard' %}"
+               class="dashboard-btn">
+                Go to Dashboard
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
 {% endblock %}
