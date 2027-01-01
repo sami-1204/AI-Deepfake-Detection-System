@@ -1,0 +1,179 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | DeepGuard AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="register-page">
+
+    <!-- LEFT SECTION -->
+    <div class="left-section">
+
+        <div class="brand">
+            <i class="fa-solid fa-shield-halved"></i>
+            DeepGuard <span>AI</span>
+        </div>
+
+        <div class="left-content">
+
+            <div class="security-badge">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                AI POWERED SECURITY
+            </div>
+
+            <h1>
+                Start Your Journey
+                <span>With Digital Safety.</span>
+            </h1>
+
+            <p>
+                Create your account and experience smarter
+                image and video deepfake detection with AI technology.
+            </p>
+
+            <div class="features">
+                <span>
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Smart AI Detection
+                </span>
+
+                <span>
+                    <i class="fa-solid fa-lock"></i>
+                    Secure & Reliable
+                </span>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            © 2026 DeepGuard AI. All Rights Reserved.
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT SECTION -->
+    <div class="right-section">
+
+        <div class="register-top-nav">
+            <a href="{% url 'home' %}">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Home
+            </a>
+        </div>
+
+
+        <!-- REGISTER CARD -->
+        <div class="register-card">
+
+            <div class="register-heading">
+                <h2>Create Account</h2>
+                <p>Join DeepGuard AI and stay protected</p>
+            </div>
+
+
+            <!-- MESSAGES -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message-box">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <div class="form-group">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        <div class="input-box">
+                            {{ field }}
+
+                        {% if "password" in field.name|lower %}
+                            <i class="fa-solid fa-eye toggle-password"
+                            onclick="togglePassword('{{ field.id_for_label }}', this)">
+                            </i>
+                        {% endif %}
+                            </div>
+
+                        {% if field.errors %}
+                            <div class="field-error">
+                                {% for error in field.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+
+                {% if form.non_field_errors %}
+                    <div class="field-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+
+                <button type="submit" class="register-btn">
+                    Create Account
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+
+            <div class="login-link">
+                Already have an account?
+                <a href="{% url 'accounts:login' %}">
+                    Login
+                </a>
+            </div>
+
+            <div class="secure-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                Your information is protected with secure authentication.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+function togglePassword(fieldId, icon) {
+    const passwordField = document.getElementById(fieldId);
+
+    if (passwordField.type === "password") {
+        passwordField.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    } else {
+        passwordField.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    }
+}
+</script>
+</body>
+</html>

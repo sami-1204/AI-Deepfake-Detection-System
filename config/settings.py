@@ -154,3 +154,22 @@ FACE_CASCADE_PATH = config(
     "FACE_CASCADE_PATH",
     default="haarcascade_frontalface_default.xml",  # resolved via cv2.data.haarcascades at runtime
 )
+
+
+
+# Password Reset Email Configuration
+
+
+# Gmail SMTP Configuration
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+EMAIL_HOST_USER = config("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+EMAIL_TIMEOUT = 20

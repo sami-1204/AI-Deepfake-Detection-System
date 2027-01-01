@@ -1,98 +1,802 @@
+
 {% extends "base.html" %}
-{% block title %}Analysis Result — AI-Based Deepfake Detection System{% endblock %}
+{% block title %}Detection Result | Deepfake Detection System{% endblock %}
 
 {% block content %}
-<section class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <h1 class="h4 mb-3">Analysis Result</h1>
 
-            {% if record.model_mode == "demo" %}
-            <div class="alert alert-warning py-2">
-                <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                This result was produced in <strong>Demo Mode</strong> using a mock predictor — it is not a
-                genuine AI inference. Connect a trained model to produce real results.
-            </div>
-            {% endif %}
+<style>
+/* MAIN LAYOUT */
+.result-page {
+    background: #090a0f;
+    min-height: 85vh;
+    padding: 35px 0 50px;
+    color: #f4f5fa;
+}
 
-            <div class="row g-4">
-                <div class="col-md-5">
-                    {% if record.media_type == "image" %}
-                        <img src="{{ record.media_file.url }}" class="img-fluid rounded shadow-sm" alt="Uploaded image">
-                    {% else %}
-                        <video src="{{ record.media_file.url }}" class="w-100 rounded shadow-sm" controls></video>
-                    {% endif %}
+.result-panel {
+    background: #141725;
+    border: 1px solid #292d40;
+    border-radius: 22px;
+    padding: 28px;
+    height: 100%;
+    box-shadow: 0 12px 35px rgba(0,0,0,.2);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #292d3b;
+    margin-bottom: 25px;
+}
+
+.step-number {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: white;
+    background: linear-gradient(135deg, #ff7951, #8748ff);
+    box-shadow: 0 0 22px rgba(255,120,80,.25);
+}
+
+.step-number.purple {
+    background: linear-gradient(135deg, #7651ff, #a12dff);
+    box-shadow: 0 0 22px rgba(130,70,255,.25);
+}
+
+.panel-heading h2 {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 5px;
+    color: #fff;
+}
+
+.panel-heading p {
+    color: #999fb2;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* UPLOADED MEDIA */
+.media-preview {
+    width: 100%;
+    height: 430px;
+    background: #08090d;
+    border: 1px solid #303446;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.media-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.media-preview video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.file-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.file-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f5f5f8;
+    overflow-wrap: anywhere;
+}
+
+.file-meta {
+    font-size: 13px;
+    color: #9299ad;
+    margin-top: 7px;
+}
+
+.change-btn {
+    background: #1b1e2c;
+    color: #e5e7f0;
+    border: 1px solid #363b4e;
+    padding: 11px 17px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.change-btn:hover {
+    background: #292d40;
+    color: white;
+    border-color: #ff7800;
+}
+
+/* ANALYSIS BOX */
+.analysis-box {
+    background: #0d0f17;
+    border: 1px solid #292d3c;
+    border-radius: 18px;
+    padding: 28px 22px;
+}
+
+.analysis-title {
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.analysis-subtitle {
+    text-align: center;
+    color: #9299ad;
+    font-size: 13px;
+    margin-bottom: 32px;
+}
+
+/* CIRCULAR GAUGES */
+.gauge-container {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.gauge-item {
+    text-align: center;
+    min-width: 125px;
+}
+
+.gauge {
+    --percentage: 0;
+    --gauge-color: #ff7800;
+
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        conic-gradient(
+            var(--gauge-color) calc(var(--percentage) * 1%),
+            #292d3b 0
+        );
+
+    position: relative;
+}
+
+.gauge::before {
+    content: "";
+    position: absolute;
+    width: 91px;
+    height: 91px;
+    border-radius: 50%;
+    background: #0d0f17;
+}
+
+.gauge-value {
+    position: relative;
+    z-index: 1;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.gauge-label {
+    color: #aeb4c4;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.fake-gauge {
+    --gauge-color: #ff8745;
+}
+
+.real-gauge {
+    --gauge-color: #39d69b;
+}
+
+.fake-gauge .gauge-value {
+    color: #ff9b62;
+}
+
+.real-gauge .gauge-value {
+    color: #39d69b;
+}
+
+/* HORIZONTAL PROGRESS */
+.progress-section {
+    margin-top: 38px;
+}
+
+.progress-heading {
+    display: flex;
+    justify-content: space-between;
+    color: #aab0c1;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.progress-heading strong {
+    color: #ff8954;
+}
+
+.distribution-bar {
+    height: 13px;
+    width: 100%;
+    display: flex;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #252938;
+}
+
+.distribution-fake {
+    background: linear-gradient(90deg, #ff7650, #ff9c55);
+    height: 100%;
+    transition: width 1s ease;
+}
+
+.distribution-real {
+    background: linear-gradient(90deg, #36b98b, #00d6a0);
+    height: 100%;
+    transition: width 1s ease;
+}
+
+/* FINAL RESULT */
+.final-result {
+    margin-top: 27px;
+    background: #171a28;
+    border: 1px solid #303448;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.final-label {
+    color: #969db0;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.final-prediction {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.status-badge {
+    display: inline-block;
+    border-radius: 25px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-fake {
+    color: #ff8b8b;
+    background: rgba(255,70,70,.12);
+    border: 1px solid rgba(255,70,70,.3);
+}
+
+.status-real {
+    color: #42d69c;
+    background: rgba(30,190,130,.12);
+    border: 1px solid rgba(30,190,130,.3);
+}
+
+.status-medium {
+    color: #ffd071;
+    background: rgba(255,193,7,.12);
+    border: 1px solid rgba(255,193,7,.3);
+}
+
+.analysis-note {
+    margin-top: 22px;
+    padding: 15px 17px;
+    background: #171b29;
+    border: 1px solid #303548;
+    border-radius: 12px;
+    color: #a1a8b9;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.action-btn {
+    display: inline-block;
+    text-decoration: none;
+    border-radius: 9px;
+    padding: 11px 19px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.action-primary {
+    color: white;
+    background: #ff7800;
+    border: 1px solid #ff7800;
+}
+
+.action-primary:hover {
+    background: #e96e00;
+    color: white;
+}
+
+.action-secondary {
+    color: #ddd;
+    border: 1px solid #41465a;
+    background: #191c29;
+}
+
+.action-secondary:hover {
+    background: #292d40;
+    color: white;
+}
+
+/* RESPONSIVE */
+@media(max-width: 991px) {
+    .result-panel {
+        padding: 22px;
+    }
+
+    .media-preview {
+        height: 350px;
+    }
+}
+
+@media(max-width: 576px) {
+    .result-page {
+        padding-top: 20px;
+    }
+
+    .result-panel {
+        padding: 17px;
+    }
+
+    .panel-heading h2 {
+        font-size: 20px;
+    }
+
+    .media-preview {
+        height: 280px;
+    }
+
+    .gauge {
+        width: 95px;
+        height: 95px;
+    }
+
+    .gauge::before {
+        width: 77px;
+        height: 77px;
+    }
+
+    .gauge-container {
+        gap: 20px;
+    }
+}
+</style>
+
+
+<section class="result-page">
+
+<div class="container-fluid px-3 px-lg-4">
+
+<div class="row g-4">
+
+    <!-- LEFT PANEL -->
+    <div class="col-lg-6">
+
+        <div class="result-panel">
+
+            <div class="panel-heading">
+
+                <div class="step-number">1</div>
+
+                <div>
+                    <h2>Uploaded Artifact</h2>
+                    <p>Your uploaded media is ready for analysis.</p>
                 </div>
 
-                <div class="col-md-7">
-                    <div class="card result-card h-100">
-                        <div class="card-body">
-                            <dl class="row mb-0">
-                                <dt class="col-6">Media Type</dt>
-                                <dd class="col-6">{{ record.get_media_type_display }}</dd>
+            </div>
 
-                                <dt class="col-6">Prediction</dt>
-                                <dd class="col-6">
-                                    <span class="badge {% if record.prediction == 'Potentially Manipulated' %}bg-danger{% else %}bg-success{% endif %}">
-                                        {{ record.prediction }}
-                                    </span>
-                                </dd>
 
-                                <dt class="col-6">Confidence</dt>
-                                <dd class="col-6">{{ record.confidence_percent }}%</dd>
+            <div class="media-preview">
 
-                                <dt class="col-6">Risk Level</dt>
-                                <dd class="col-6">
-                                    <span class="badge
-                                        {% if record.risk_level == 'High' %}bg-danger
-                                        {% elif record.risk_level == 'Medium' %}bg-warning text-dark
-                                        {% else %}bg-success{% endif %}">
-                                        {{ record.risk_level }}
-                                    </span>
-                                </dd>
+                {% if record.media_type == "image" %}
 
-                                {% if record.media_type == "video" %}
-                                <dt class="col-6">Frames Analysed</dt>
-                                <dd class="col-6">{{ record.frames_analyzed }}</dd>
-                                {% endif %}
+                    <img
+                        src="{{ record.media_file.url }}"
+                        alt="Uploaded image"
+                    >
 
-                                <dt class="col-6">Faces Detected</dt>
-                                <dd class="col-6">{{ record.faces_detected }}</dd>
+                {% else %}
 
-                                <dt class="col-6">Analysis Date/Time</dt>
-                                <dd class="col-6">{{ record.created_at|date:"M d, Y H:i" }}</dd>
-                            </dl>
+                    <video
+                        src="{{ record.media_file.url }}"
+                        controls
+                    ></video>
 
-                            <div class="progress mt-2" style="height: 10px;" role="progressbar"
-                                 aria-valuenow="{{ record.confidence_percent }}" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar
-                                    {% if record.risk_level == 'High' %}bg-danger
-                                    {% elif record.risk_level == 'Medium' %}bg-warning
-                                    {% else %}bg-success{% endif %}"
-                                     style="width: {{ record.confidence_percent }}%;"></div>
-                            </div>
-                            <p class="small text-muted mt-1 mb-0">Model confidence that the media is manipulated</p>
-                        </div>
+                {% endif %}
+
+            </div>
+
+
+            <div class="file-details">
+
+                <div>
+                    <div class="file-name">
+                        {{ record.media_file.name }}
+                    </div>
+
+                    <div class="file-meta">
+                        {{ record.get_media_type_display }} Analysis
+                        &nbsp; • &nbsp;
+                        {{ record.created_at|date:"d M Y, H:i" }}
                     </div>
                 </div>
-            </div>
 
-            <div class="disclaimer-box mt-4">
-                <i class="bi bi-info-circle me-1"></i>
-                AI-based detection can make mistakes. This result should be treated as an assessment, not as
-                definitive proof of authenticity or manipulation. The Low / Medium / High risk classification
-                is a project-defined interpretation, not a universal standard.
-            </div>
-
-            <div class="d-flex gap-2 mt-4">
                 {% if record.media_type == "image" %}
-                    <a href="{% url 'detection:analyze_image' %}" class="btn btn-primary">Analyze Another File</a>
+
+                    <a href="{% url 'detection:analyze_image' %}"
+                       class="change-btn">
+                        <i class="bi bi-arrow-repeat me-1"></i>
+                        Change Image
+                    </a>
+
                 {% else %}
-                    <a href="{% url 'detection:analyze_video' %}" class="btn btn-primary">Analyze Another File</a>
+
+                    <a href="{% url 'detection:analyze_video' %}"
+                       class="change-btn">
+                        <i class="bi bi-arrow-repeat me-1"></i>
+                        Change Video
+                    </a>
+
                 {% endif %}
-                <a href="{% url 'detection:history' %}" class="btn btn-outline-secondary">View History</a>
+
             </div>
+
+
+            <hr style="border-color:#303448; margin-top:25px;">
+
+            <div class="file-meta">
+                <i class="bi bi-shield-check me-2"
+                   style="color:#39d69b;"></i>
+                Analysis performed using the trained detection model.
+            </div>
+
         </div>
+
     </div>
+
+
+    <!-- RIGHT PANEL -->
+    <div class="col-lg-6">
+
+        <div class="result-panel">
+
+            <div class="panel-heading">
+
+                <div class="step-number purple">2</div>
+
+                <div>
+                    <h2>Detection Analysis</h2>
+                    <p>AI-based authenticity assessment results.</p>
+                </div>
+
+            </div>
+
+
+            {% if record.model_mode == "demo" %}
+
+                <div class="alert alert-warning">
+                    <strong>Demo Mode:</strong>
+                    This result uses a mock predictor, not the trained model.
+                </div>
+
+            {% endif %}
+
+
+            <div class="analysis-box">
+
+                <h3 class="analysis-title">
+                    Analysis Result
+                </h3>
+
+                <p class="analysis-subtitle">
+                    Estimated Fake vs Real score distribution
+                </p>
+
+
+                <!-- CIRCULAR GAUGES -->
+                <div class="gauge-container">
+
+                    <div class="gauge-item">
+
+                        <div class="gauge fake-gauge"
+                             id="fakeGauge">
+
+                            <span class="gauge-value"
+                                  id="fakeValue">0%</span>
+
+                        </div>
+
+                        <div class="gauge-label">
+                            AI / Manipulated
+                        </div>
+
+                    </div>
+
+
+                    <div class="gauge-item">
+
+                        <div class="gauge real-gauge"
+                             id="realGauge">
+
+                            <span class="gauge-value"
+                                  id="realValue">0%</span>
+
+                        </div>
+
+                        <div class="gauge-label">
+                            Real / Authentic
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- HORIZONTAL BAR -->
+                <div class="progress-section">
+
+                    <div class="progress-heading">
+
+                        <span>Detection Score Distribution</span>
+
+                        <strong id="fakeHeading">0%</strong>
+
+                    </div>
+
+                    <div class="distribution-bar">
+
+                        <div class="distribution-fake"
+                             id="fakeBar"></div>
+
+                        <div class="distribution-real"
+                             id="realBar"></div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-2"
+                         style="font-size:11px;">
+
+                        <span style="color:#ff9b62;">
+                            ● Manipulated
+                        </span>
+
+                        <span style="color:#39d69b;">
+                            ● Authentic
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FINAL PREDICTION -->
+                <div class="final-result">
+
+                    <div class="final-label">
+                        FINAL DETECTION RESULT
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <div class="final-prediction">
+                            {{ record.prediction }}
+                        </div>
+
+                        {% if record.prediction == "Potentially Manipulated" %}
+
+                            <span class="status-badge status-fake">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Manipulated
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-badge status-real">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Authentic
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="mt-3">
+
+                        <div class="final-label">
+                            Risk Classification
+                        </div>
+
+                        <span class="status-badge
+                            {% if record.risk_level == 'High' %}status-fake
+                            {% elif record.risk_level == 'Medium' %}status-medium
+                            {% else %}status-real{% endif %}">
+
+                            {{ record.risk_level }} Risk
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ADDITIONAL DETAILS -->
+            <div class="row mt-3 g-3">
+
+                <div class="col-6">
+                    <div class="file-meta">Faces Detected</div>
+                    <div class="fw-bold mt-1">
+                        {{ record.faces_detected }}
+                    </div>
+                </div>
+
+                {% if record.media_type == "video" %}
+
+                <div class="col-6">
+                    <div class="file-meta">Frames Analysed</div>
+                    <div class="fw-bold mt-1">
+                        {{ record.frames_analyzed }}
+                    </div>
+                </div>
+
+                {% endif %}
+
+                <div class="col-6">
+                    <div class="file-meta">Model Mode</div>
+                    <div class="fw-bold mt-1">
+                        {{ record.model_mode|title }}
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="analysis-note">
+
+                <i class="bi bi-info-circle me-1"
+                   style="color:#ff8a36;"></i>
+
+                <strong style="color:#fff;">Important Note</strong>
+
+                <p class="mb-0 mt-2">
+                    These scores represent the model's estimated
+                    Fake and Real classifications. A manipulated
+                    score does not necessarily prove that media
+                    was entirely AI-generated. Automated detection
+                    can make mistakes and should not be treated as
+                    definitive proof of authenticity.
+                </p>
+
+            </div>
+
+
+            <div class="action-buttons">
+
+                {% if record.media_type == "image" %}
+
+                    <a href="{% url 'detection:analyze_image' %}"
+                       class="action-btn action-primary">
+                        <i class="bi bi-image me-1"></i>
+                        Analyze Another Image
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'detection:analyze_video' %}"
+                       class="action-btn action-primary">
+                        <i class="bi bi-camera-video me-1"></i>
+                        Analyze Another Video
+                    </a>
+
+                {% endif %}
+
+                <a href="{% url 'detection:history' %}"
+                   class="action-btn action-secondary">
+                    <i class="bi bi-clock-history me-1"></i>
+                    History
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
 </section>
+
+
+<!-- REAL MODEL SCORE CALCULATION -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fakeScore = Math.min(
+        100,
+        Math.max(
+            0,
+            Number("{{ record.confidence_percent|default:0 }}")
+        )
+    );
+
+    const realScore = 100 - fakeScore;
+
+    const fake = fakeScore.toFixed(2);
+    const real = realScore.toFixed(2);
+
+    // Circular percentage values
+    document.getElementById("fakeValue").textContent =
+        fake + "%";
+
+    document.getElementById("realValue").textContent =
+        real + "%";
+
+    // Circular gauge progress
+    document.getElementById("fakeGauge")
+        .style.setProperty("--percentage", fakeScore);
+
+    document.getElementById("realGauge")
+        .style.setProperty("--percentage", realScore);
+
+    // Horizontal distribution bar
+    document.getElementById("fakeBar").style.width =
+        fakeScore + "%";
+
+    document.getElementById("realBar").style.width =
+        realScore + "%";
+
+    document.getElementById("fakeHeading").textContent =
+        fake + "% Manipulated";
+
+});
+</script>
+
 {% endblock %}

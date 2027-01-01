@@ -1,0 +1,68 @@
+
+/* COMMON NAVBAR */
+
+.custom-navbar {
+    background: #0b1425;
+    padding: 20px 0;
+    border-bottom: 1px solid #1e293b;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.custom-navbar .navbar-brand {
+    font-size: 24px;
+    color: white !important;
+    font-weight: 700;
+}
+
+.custom-navbar .navbar-brand i {
+    color: #22d3ee;
+    margin-right: 7px;
+}
+
+.custom-navbar .navbar-brand span {
+    color: #22d3ee;
+}
+
+.custom-navbar .nav-link {
+    color: #cbd5e1 !important;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.custom-navbar .nav-link:hover,
+.custom-navbar .nav-link.active {
+    color: #22d3ee !important;
+}
+
+.custom-navbar .login-btn {
+    color: white;
+    border: 1px solid #334155;
+    padding: 9px 20px;
+}
+
+.custom-navbar .login-btn:hover {
+    color: #22d3ee;
+    border-color: #22d3ee;
+}
+
+@media (max-width: 991px) {
+    .custom-navbar .navbar-nav {
+        padding-top: 15px;
+        align-items: flex-start !important;
+    }
+}
+
+/* Consistent Navbar Text Size on Every Page */
+.custom-navbar .navbar-nav .nav-link {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    padding: 8px 16px !important;
+    line-height: 1.5 !important;
+}
+
+.custom-navbar .navbar-brand {
+    font-size: 24px !important;
+    font-weight: 700 !important;
+}

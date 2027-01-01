@@ -14,3 +14,19 @@ class Profile(models.Model):
 
     def __str__(self):
         return f"Profile<{self.user.username}>"
+
+
+class PasswordResetOTP(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="password_reset_otps"
+    )
+    otp_hash = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveIntegerField(default=0)
+    is_used = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Password Reset OTP - {self.user.username}"
